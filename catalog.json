@@ -28,7 +28,7 @@
         "fr": "Supervision (sessions, tablespaces, blocages, SQL coûteux), console SQL et source de données pour les bases Oracle Database",
         "en": "Monitoring (sessions, tablespaces, blocking, costly SQL), SQL console and data source for Oracle Database"
       },
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "database",
       "minCoreVersion": null,
       "singleton": false,
