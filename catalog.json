@@ -19,6 +19,31 @@
       "dependencies": []
     },
     {
+      "id": "kubernetes",
+      "name": {
+        "fr": "Kubernetes",
+        "en": "Kubernetes"
+      },
+      "description": {
+        "fr": "Supervision et administration d'un cluster Kubernetes (k3s, RKE2) : nœuds, charges, pods, réseau, stockage, logs, console, YAML et Helm.",
+        "en": "Monitor and manage a Kubernetes cluster (k3s, RKE2): nodes, workloads, pods, networking, storage, logs, console, YAML and Helm."
+      },
+      "version": "1.0.0",
+      "category": "virtualization",
+      "minCoreVersion": null,
+      "singleton": false,
+      "interactions": [],
+      "dependencies": [
+        "@codemirror/lang-yaml",
+        "@codemirror/language",
+        "@codemirror/state",
+        "@codemirror/view",
+        "@lezer/highlight",
+        "codemirror",
+        "yaml"
+      ]
+    },
+    {
       "id": "oracle-manager",
       "name": {
         "fr": "Oracle Manager",
