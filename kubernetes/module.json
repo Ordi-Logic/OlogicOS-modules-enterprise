@@ -1,6 +1,7 @@
 {
   "id": "kubernetes",
   "version": "1.0.0",
+  "minCoreVersion": "0.27.0",
   "apiVersion": 1,
   "name": "module.name",
   "description": "module.description",
