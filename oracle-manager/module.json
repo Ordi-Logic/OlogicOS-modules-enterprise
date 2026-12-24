@@ -1,6 +1,6 @@
 {
   "id": "oracle-manager",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "apiVersion": 1,
   "collections": [
     {
@@ -197,6 +197,7 @@
     ]
   },
   "deploy": {
+    "lxc": { "cores": 2, "memoryMiB": 4096, "diskGiB": 32 },
     "docker": {
       "image": "gvenzl/oracle-free",
       "tag": "23-slim",
