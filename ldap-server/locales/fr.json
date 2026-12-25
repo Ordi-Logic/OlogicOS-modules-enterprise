@@ -1,0 +1,179 @@
+{
+  "module": {
+    "name": "Serveur LDAP",
+    "description": "Annuaire LDAP en lecture seule : vos comptes et groupes OlogicOS pour vous connecter à d'autres systèmes (applications, équipements réseau, Linux).",
+    "fields": {
+      "port": "Port LDAP avec StartTLS (0 = désactivé)",
+      "ldapsPort": "Port LDAPS (0 = désactivé)",
+      "bindAddress": "Adresse d'écoute (défaut 0.0.0.0)",
+      "publicHost": "Nom ou IP donné aux clients",
+      "baseDn": "Base DN",
+      "ologicosGroups": "Groupes publiés",
+      "bindDn": "DN du compte de recherche (vide = cn=ldap-search,base)",
+      "bindPassword": "Mot de passe de recherche (12 caractères minimum)",
+      "requireAppPassword": "Exiger un mot de passe d'application pour tous",
+      "tlsMode": "Chiffrement",
+      "tlsSource": "Certificat",
+      "certificatePem": "Certificat TLS (PEM)",
+      "privateKeyPem": "Clé privée (PEM)",
+      "passphrase": "Phrase secrète de la clé",
+      "uidStart": "Premier numéro POSIX (uid/gid)",
+      "loginShell": "Shell de connexion",
+      "homeTemplate": "Dossier personnel (%u = identifiant)",
+      "maxConnections": "Connexions simultanées maximales",
+      "maxPerIp": "Connexions simultanées par IP (0 = illimité)",
+      "connectionsPerMin": "Connexions par IP et par minute (0 = illimité)",
+      "idleTimeoutSec": "Délai d'inactivité (secondes)",
+      "ipAllow": "Adresses autorisées (IP/CIDR)",
+      "ipDeny": "Adresses refusées (IP/CIDR)"
+    },
+    "options": {
+      "tlsMode": {
+        "required": "Exigé avant toute connexion",
+        "optional": "Facultatif (mots de passe en clair possibles)"
+      },
+      "tlsSource": {
+        "selfsigned": "Auto-signé (généré par le serveur)",
+        "vault": "Du coffre-fort"
+      }
+    }
+  },
+  "title": "Serveur LDAP",
+  "empty": "Aucun serveur LDAP. Ajoutez-en un avec le bouton ci-dessous.",
+  "addInstance": "Ajouter un serveur LDAP",
+  "tabs": {
+    "status": "État",
+    "entries": "Comptes publiés",
+    "client": "Brancher un client",
+    "log": "Authentifications"
+  },
+  "status": {
+    "ldap": "LDAP (StartTLS)",
+    "ldaps": "LDAPS",
+    "listening": "à l'écoute",
+    "closed": "fermé",
+    "off": "désactivé",
+    "baseDn": "Base DN",
+    "tls": "Chiffrement",
+    "certUntil": "certificat valide jusqu'au {{date}}",
+    "users": "Comptes publiés",
+    "groups": "Groupes publiés",
+    "connections": "Connexions actives",
+    "failures": "Échecs (dernière minute)"
+  },
+  "entries": {
+    "users": "Comptes",
+    "groups": "Groupes",
+    "login": "Identifiant",
+    "name": "Nom",
+    "mail": "Courriel",
+    "uidNumber": "uidNumber",
+    "members": "{{count}} membres",
+    "none": "Aucun compte publié."
+  },
+  "client": {
+    "intro": "Recopiez ces valeurs dans le système à connecter. Le mot de passe de recherche est celui saisi dans les réglages de l'instance.",
+    "host": "Hôte",
+    "thisHost": "adresse de ce serveur",
+    "ldapPort": "Port LDAP (StartTLS)",
+    "ldapsPort": "Port LDAPS",
+    "baseDn": "Base DN",
+    "userBaseDn": "Base des utilisateurs",
+    "groupBaseDn": "Base des groupes",
+    "bindDn": "DN de recherche",
+    "noBindDn": "aucun (définissez un mot de passe de recherche)",
+    "userFilter": "Filtre utilisateurs",
+    "loginFilter": "Filtre de connexion",
+    "groupFilter": "Filtre groupes",
+    "certificate": "Certificat à faire accepter par les clients",
+    "copy": "Copier le certificat",
+    "copied": "Certificat copié"
+  },
+  "log": {
+    "time": "Heure",
+    "user": "Compte",
+    "result": "Résultat",
+    "reason": "Raison",
+    "ok": "accepté",
+    "refused": "refusé",
+    "service": "recherche",
+    "empty": "Aucune tentative enregistrée.",
+    "reasons": {
+      "BAD_PASSWORD": "mauvais mot de passe",
+      "UNKNOWN_USER": "compte non publié",
+      "TWO_FACTOR": "compte 2FA : mot de passe d'application requis",
+      "NOT_IN_GROUP": "hors des groupes publiés",
+      "INACTIVE": "compte désactivé",
+      "NO_PASSWORD": "aucun mot de passe local",
+      "LOCKED": "verrouillé après des échecs",
+      "BUSY": "serveur occupé",
+      "INVALID": "saisie invalide",
+      "UNAVAILABLE": "comptes indisponibles"
+    }
+  },
+  "actions": {
+    "apply": "Appliquer maintenant",
+    "regenerateCert": "Régénérer le certificat",
+    "check": "Vérifier la configuration",
+    "save": "Enregistrer",
+    "cancel": "Annuler"
+  },
+  "settings": {
+    "name": "Nom de l'instance",
+    "server": "Serveur",
+    "directory": "Annuaire",
+    "tls": "Chiffrement",
+    "limits": "Limites",
+    "keep": "Laisser vide pour conserver la valeur enregistrée",
+    "groupsNone": "Aucun groupe : créez-en dans l'application Utilisateurs.",
+    "groupsManual": "Identifiants des groupes (séparés par des virgules)",
+    "valid": "Configuration valide."
+  },
+  "widget": {
+    "connections": "connexions",
+    "summary": "{{users}} comptes · {{fail}} échecs/min",
+    "servers": "{{count}} serveurs · {{down}} hors service"
+  },
+  "errors": {
+    "LICENSE_REQUIRED": "Licence Enterprise requise",
+    "PORT": "Ports invalides (au moins un, et différents)",
+    "BIND_ADDRESS": "Adresse d'écoute invalide",
+    "PUBLIC_HOST": "Nom d'hôte public invalide",
+    "BASE_DN": "Base DN invalide (composants dc, o ou ou)",
+    "BIND_DN": "DN de recherche invalide",
+    "NO_GROUPS": "Choisissez au moins un groupe",
+    "GROUP_ID": "Groupe invalide",
+    "SEARCH_PASSWORD": "Mot de passe de recherche : 12 caractères minimum",
+    "TLS_CERT_MISSING": "Certificat et clé requis",
+    "TLS_CERT_INVALID": "Certificat ou clé illisible",
+    "UID_START": "Premier numéro POSIX invalide",
+    "LOGIN_SHELL": "Shell invalide",
+    "HOME_TEMPLATE": "Modèle de dossier personnel invalide",
+    "LIMITS": "Limite hors bornes",
+    "IP": "Adresse IP ou CIDR invalide",
+    "PORT_IN_USE": "Port déjà occupé",
+    "PORT_DENIED": "Port refusé",
+    "PORT_TAKEN": "Port déjà pris par un autre module",
+    "PORT_PROTOCOL_MISMATCH": "Port utilisé avec un autre protocole",
+    "BIND_FAILED": "Ouverture du port impossible",
+    "INVALID_PORT": "Port invalide",
+    "INVALID_ADDRESS": "Adresse invalide",
+    "INVALID": "Configuration invalide",
+    "DIRECTORY_UNAVAILABLE": "Annuaire indisponible",
+    "NO_USERS": "Aucun compte actif dans les groupes choisis",
+    "CERT_EXPIRED": "Certificat expiré",
+    "CERT_EXPIRING": "Certificat bientôt expiré",
+    "NOT_FOUND": "Instance introuvable",
+    "INVALID_INPUT": "Saisie invalide",
+    "FAILED": "Échec de l'opération"
+  },
+  "events": {
+    "server_down": "Serveur LDAP hors service",
+    "server_recovered": "Serveur LDAP rétabli",
+    "bind_failed": "Port LDAP inutilisable",
+    "bind_recovered": "Port LDAP rétabli",
+    "auth_failures": "Rafale d'échecs d'authentification LDAP",
+    "cert_expiring": "Certificat LDAP bientôt expiré",
+    "operation": "Opération sur le serveur LDAP"
+  }
+}
