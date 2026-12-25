@@ -55,7 +55,7 @@
       },
       "version": "0.1.0",
       "category": "server",
-      "minCoreVersion": null,
+      "minCoreVersion": "0.32.0",
       "singleton": false,
       "interactions": [],
       "dependencies": [
