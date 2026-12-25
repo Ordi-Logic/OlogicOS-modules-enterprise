@@ -1,0 +1,391 @@
+{
+  "id": "ldap-server",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "name": "module.name",
+  "description": "module.description",
+  "icon": "user",
+  "category": "server",
+  "permissions": [
+    "net:listen",
+    "users:resolve",
+    "users:verify",
+    "license:read",
+    "instances:manage"
+  ],
+  "collections": [
+    {
+      "name": "access",
+      "timeField": "ts",
+      "ttlDays": 14
+    }
+  ],
+  "instanceConfig": {
+    "autoGenerateFromSchema": false,
+    "credentialSlots": [
+      {
+        "id": "tls",
+        "label": {
+          "fr": "Certificat TLS du serveur",
+          "en": "Server TLS certificate"
+        },
+        "accepts": [
+          {
+            "type": "certificate",
+            "map": {
+              "certificatePem": "certificatePem",
+              "privateKeyPem": "privateKeyPem",
+              "passphrase": "passphrase"
+            },
+            "set": {
+              "tlsSource": "vault"
+            }
+          }
+        ]
+      }
+    ],
+    "schema": [
+      {
+        "key": "port",
+        "type": "number",
+        "label": "module.fields.port",
+        "min": 0,
+        "max": 65535,
+        "default": 389
+      },
+      {
+        "key": "ldapsPort",
+        "type": "number",
+        "label": "module.fields.ldapsPort",
+        "min": 0,
+        "max": 65535,
+        "default": 636
+      },
+      {
+        "key": "bindAddress",
+        "type": "string",
+        "label": "module.fields.bindAddress"
+      },
+      {
+        "key": "publicHost",
+        "type": "string",
+        "label": "module.fields.publicHost"
+      },
+      {
+        "key": "baseDn",
+        "type": "string",
+        "label": "module.fields.baseDn",
+        "default": "dc=ologicos,dc=local"
+      },
+      {
+        "key": "ologicosGroups",
+        "type": "string",
+        "label": "module.fields.ologicosGroups",
+        "required": true
+      },
+      {
+        "key": "bindDn",
+        "type": "string",
+        "label": "module.fields.bindDn"
+      },
+      {
+        "key": "bindPassword",
+        "type": "secret",
+        "label": "module.fields.bindPassword",
+        "encrypted": true
+      },
+      {
+        "key": "requireAppPassword",
+        "type": "boolean",
+        "label": "module.fields.requireAppPassword"
+      },
+      {
+        "key": "tlsMode",
+        "type": "select",
+        "label": "module.fields.tlsMode",
+        "options": [
+          "required",
+          "optional"
+        ],
+        "default": "required"
+      },
+      {
+        "key": "tlsSource",
+        "type": "select",
+        "label": "module.fields.tlsSource",
+        "options": [
+          "selfsigned",
+          "vault"
+        ],
+        "default": "selfsigned"
+      },
+      {
+        "key": "certificatePem",
+        "type": "string",
+        "label": "module.fields.certificatePem"
+      },
+      {
+        "key": "privateKeyPem",
+        "type": "secret",
+        "label": "module.fields.privateKeyPem",
+        "encrypted": true
+      },
+      {
+        "key": "passphrase",
+        "type": "secret",
+        "label": "module.fields.passphrase",
+        "encrypted": true
+      },
+      {
+        "key": "uidStart",
+        "type": "number",
+        "label": "module.fields.uidStart",
+        "min": 1000,
+        "max": 2000000000,
+        "default": 20000
+      },
+      {
+        "key": "loginShell",
+        "type": "string",
+        "label": "module.fields.loginShell",
+        "default": "/bin/bash"
+      },
+      {
+        "key": "homeTemplate",
+        "type": "string",
+        "label": "module.fields.homeTemplate",
+        "default": "/home/%u"
+      },
+      {
+        "key": "maxConnections",
+        "type": "number",
+        "label": "module.fields.maxConnections",
+        "min": 1,
+        "max": 2000,
+        "default": 200
+      },
+      {
+        "key": "maxPerIp",
+        "type": "number",
+        "label": "module.fields.maxPerIp",
+        "min": 0,
+        "max": 2000,
+        "default": 50
+      },
+      {
+        "key": "connectionsPerMin",
+        "type": "number",
+        "label": "module.fields.connectionsPerMin",
+        "min": 0,
+        "max": 100000,
+        "default": 600
+      },
+      {
+        "key": "idleTimeoutSec",
+        "type": "number",
+        "label": "module.fields.idleTimeoutSec",
+        "min": 30,
+        "max": 86400,
+        "default": 300
+      },
+      {
+        "key": "ipAllow",
+        "type": "string",
+        "label": "module.fields.ipAllow"
+      },
+      {
+        "key": "ipDeny",
+        "type": "string",
+        "label": "module.fields.ipDeny"
+      }
+    ]
+  },
+  "jobs": [
+    {
+      "id": "sync",
+      "handler": "sync",
+      "defaultInterval": "10s",
+      "configurable": false
+    }
+  ],
+  "events": [
+    "ldap-server.server_down",
+    "ldap-server.server_recovered",
+    "ldap-server.bind_failed",
+    "ldap-server.bind_recovered",
+    "ldap-server.auth_failures",
+    "ldap-server.cert_expiring",
+    "ldap-server.operation"
+  ],
+  "alertDefinitions": [
+    {
+      "eventKey": "ldap-server.server_down",
+      "label": {
+        "fr": "Serveur LDAP hors service",
+        "en": "LDAP server down"
+      },
+      "description": {
+        "fr": "Le serveur ne répond plus (configuration invalide ou licence absente).",
+        "en": "The server is not serving (invalid configuration or missing license)."
+      },
+      "defaultEnabled": true,
+      "defaultSeverity": "critical",
+      "defaultConsecutiveCount": 1
+    },
+    {
+      "eventKey": "ldap-server.bind_failed",
+      "label": {
+        "fr": "Port inutilisable",
+        "en": "Port unusable"
+      },
+      "description": {
+        "fr": "Un port est refusé (occupé, déjà pris, interdit).",
+        "en": "A port is refused (in use, already taken, not allowed)."
+      },
+      "defaultEnabled": true,
+      "defaultSeverity": "critical",
+      "defaultConsecutiveCount": 1
+    },
+    {
+      "eventKey": "ldap-server.auth_failures",
+      "label": {
+        "fr": "Rafale d'échecs d'authentification",
+        "en": "Burst of failed logins"
+      },
+      "description": {
+        "fr": "Beaucoup de binds LDAP refusés en une minute (essais de mots de passe).",
+        "en": "Many LDAP binds refused within a minute (password guessing)."
+      },
+      "defaultEnabled": true,
+      "defaultSeverity": "warning",
+      "defaultConsecutiveCount": 1,
+      "defaultThreshold": {
+        "value": 20,
+        "unit": "count",
+        "min": 3,
+        "max": 1000
+      }
+    },
+    {
+      "eventKey": "ldap-server.cert_expiring",
+      "label": {
+        "fr": "Certificat TLS bientôt expiré",
+        "en": "TLS certificate expiring"
+      },
+      "description": {
+        "fr": "Le certificat du serveur LDAP expire dans moins de 14 jours (ou a expiré).",
+        "en": "The LDAP server certificate expires in less than 14 days (or has expired)."
+      },
+      "defaultEnabled": true,
+      "defaultSeverity": "warning",
+      "defaultConsecutiveCount": 1
+    }
+  ],
+  "mcp": {
+    "tools": [
+      {
+        "name": "ldap_server_get_status",
+        "description": "État d'un serveur LDAP : ports à l'écoute, comptes et groupes publiés, connexions, compteurs.",
+        "handler": "getStatus",
+        "readOnly": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "ldap_server_check_config",
+        "description": "Valide la configuration d'un serveur LDAP (ports, base DN, groupes, TLS, compte de recherche).",
+        "handler": "checkConfig",
+        "readOnly": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "ldap_server_tail_auth_log",
+        "description": "Dernières tentatives d'authentification (adresses IP masquées, jamais de mot de passe).",
+        "handler": "tailAuthLog",
+        "readOnly": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "ok": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "ldap_server_get_client_settings",
+        "description": "Paramètres à recopier dans un système client (hôte, ports, base DN, DN de recherche, filtres, attributs). Aucun mot de passe.",
+        "handler": "getClientSettings",
+        "readOnly": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "ldap_server_reload_server",
+        "description": "Réapplique la configuration d'un serveur LDAP et reconstruit l'annuaire sans attendre.",
+        "handler": "reloadServer",
+        "readOnly": false,
+        "destructive": false,
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "copilot": {
+    "recipes": [
+      {
+        "id": "ldap-health",
+        "description": "Diagnostiquer un serveur LDAP : ports, comptes publiés, certificat et binds refusés",
+        "triggers": [
+          "le serveur ldap ne répond pas",
+          "impossible de se connecter en ldap",
+          "une application refuse le mot de passe ldap",
+          "ldap login fails",
+          "configure ldap in my application",
+          "brancher une application sur le ldap"
+        ],
+        "tools": [
+          "ologicos_list_instances",
+          "ldap_server_get_status",
+          "ldap_server_check_config",
+          "ldap_server_tail_auth_log",
+          "ldap_server_get_client_settings"
+        ],
+        "steps": [
+          "Identifier le serveur avec ologicos_list_instances (module ldap-server).",
+          "Lire ldap_server_get_status : ports à l'écoute, nombre de comptes publiés, problèmes.",
+          "Pour brancher une application, donner les valeurs de ldap_server_get_client_settings (le mot de passe de recherche est saisi par l'utilisateur).",
+          "Pour un mot de passe refusé, lire ldap_server_tail_auth_log : TWO_FACTOR = utiliser un mot de passe d'application ; NOT_IN_GROUP ou UNKNOWN_USER = vérifier les groupes choisis ; LOCKED = attendre la fin du verrouillage."
+        ]
+      }
+    ]
+  },
+  "ui": {
+    "widget": {
+      "supportsAggregate": true,
+      "defaultMultiInstanceMode": "auto",
+      "minStackedHeight": 3
+    },
+    "workspace": {},
+    "settings": {}
+  }
+}

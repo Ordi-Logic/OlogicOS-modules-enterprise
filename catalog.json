@@ -44,6 +44,25 @@
       ]
     },
     {
+      "id": "ldap-server",
+      "name": {
+        "fr": "Serveur LDAP",
+        "en": "LDAP server"
+      },
+      "description": {
+        "fr": "Annuaire LDAP en lecture seule : vos comptes et groupes OlogicOS pour vous connecter à d'autres systèmes (applications, équipements réseau, Linux).",
+        "en": "Read-only LDAP directory: your OlogicOS accounts and groups to sign in to other systems (applications, network devices, Linux)."
+      },
+      "version": "0.1.0",
+      "category": "server",
+      "minCoreVersion": null,
+      "singleton": false,
+      "interactions": [],
+      "dependencies": [
+        "@peculiar/x509"
+      ]
+    },
+    {
       "id": "oracle-manager",
       "name": {
         "fr": "Oracle Manager",
