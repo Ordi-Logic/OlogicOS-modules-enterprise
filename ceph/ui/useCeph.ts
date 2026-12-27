@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { apiFetch, ApiError, useModuleEvents, type InstanceStatus, useAction as useSdkAction } from '@ologicos/sdk';
+import { useCallback, useEffect, useState } from 'react';
+import { apiFetch, useModuleSnapshot, ApiError, type InstanceStatus, useAction as useSdkAction } from '@ologicos/sdk';
 
 export const MODULE = 'ceph';
 export const base = (id: string) => `/api/modules/${MODULE}/instances/${id}`;
@@ -18,31 +18,19 @@ const THROTTLE_MS = 2000;
 
 /** Dernier instantané ; rechargé (throttle 2 s) à chaque événement `ceph.metrics`. */
 export function useSnapshot(instanceId: string | undefined) {
-  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
-  const [readOnly, setReadOnly] = useState(true);
-  const [error, setError] = useState(false);
-  const alive = useRef(true);
-  const last = useRef(0);
-
-  const load = useCallback(async () => {
-    if (!instanceId) return;
-    last.current = Date.now();
-    try {
-      const l = await apiFetch<{ snapshot: Snapshot | null; readOnlyMode: boolean }>(`${base(instanceId)}/latest`);
-      if (!alive.current) return;
-      setSnapshot(l.snapshot); setReadOnly(l.readOnlyMode !== false); setError(false);
-    } catch { if (alive.current) setError(true); }
+  const fetch = useCallback(async (signal: AbortSignal) => {
+    const l = await apiFetch<{ snapshot: Snapshot | null; readOnlyMode: boolean }>(`${base(instanceId!)}/latest`, { signal });
+    return { snapshot: l.snapshot, readOnly: l.readOnlyMode !== false };
   }, [instanceId]);
-
-  useEffect(() => { alive.current = true; setSnapshot(null); void load(); return () => { alive.current = false; }; }, [load]);
-  useModuleEvents(MODULE, instanceId, (e) => {
-    if (e.type === `${MODULE}.metrics` && Date.now() - last.current >= THROTTLE_MS) void load();
-  });
+  const { data, error: failure, reload } = useModuleSnapshot({ moduleId: MODULE, instanceId, fetch, events: `${MODULE}.metrics`, throttleMs: THROTTLE_MS });
   const refresh = useCallback(async () => {
     if (!instanceId) return;
     await apiFetch(`${base(instanceId)}/refresh`, { method: 'POST', json: {} }).catch(() => undefined);
-    await load();
-  }, [instanceId, load]);
+    await reload();
+  }, [instanceId, reload]);
+  const snapshot = data?.snapshot ?? null;
+  const readOnly = data?.readOnly ?? true;
+  const error = failure !== null;
   return { snapshot, readOnly, error, refresh, status: (snapshot?.status ?? 'unknown') as InstanceStatus };
 }
 
