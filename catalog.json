@@ -11,9 +11,9 @@
         "fr": "Supervision et administration d'un cluster Ceph via l'API REST du Manager : santé, OSD, pools, RBD, CephFS, RGW, orchestrateur.",
         "en": "Monitor and manage a Ceph cluster through the Manager REST API: health, OSD, pools, RBD, CephFS, RGW, orchestrator."
       },
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "storage",
-      "minCoreVersion": null,
+      "minCoreVersion": "0.36.0",
       "singleton": false,
       "interactions": [],
       "dependencies": []
@@ -28,9 +28,9 @@
         "fr": "Supervision et administration d'un cluster Kubernetes (k3s, RKE2) : nœuds, charges, pods, réseau, stockage, logs, console, YAML et Helm.",
         "en": "Monitor and manage a Kubernetes cluster (k3s, RKE2): nodes, workloads, pods, networking, storage, logs, console, YAML and Helm."
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "virtualization",
-      "minCoreVersion": "0.27.0",
+      "minCoreVersion": "0.36.0",
       "singleton": false,
       "interactions": [],
       "dependencies": [
@@ -53,9 +53,9 @@
         "fr": "Annuaire LDAP en lecture seule : vos comptes et groupes OlogicOS pour vous connecter à d'autres systèmes (applications, équipements réseau, Linux).",
         "en": "Read-only LDAP directory: your OlogicOS accounts and groups to sign in to other systems (applications, network devices, Linux)."
       },
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "server",
-      "minCoreVersion": "0.32.0",
+      "minCoreVersion": "0.36.0",
       "singleton": false,
       "interactions": [],
       "dependencies": [
@@ -72,9 +72,9 @@
         "fr": "Supervision (sessions, tablespaces, blocages, SQL coûteux), console SQL et source de données pour les bases Oracle Database",
         "en": "Monitoring (sessions, tablespaces, blocking, costly SQL), SQL console and data source for Oracle Database"
       },
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "database",
-      "minCoreVersion": "0.27.0",
+      "minCoreVersion": "0.36.0",
       "singleton": false,
       "interactions": [],
       "dependencies": []

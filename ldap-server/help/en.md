@@ -18,6 +18,8 @@ An application password asks for no second factor. An account disabled at an ext
 ### Status, Published accounts, Sign-ins
 Listening ports, visible accounts and groups, sign-in log with the reason of refusals. Five failures lock the account for a while for the address concerned.
 
+The “Data as of …” badge means refreshing the Status tab is failing: the last data received stays on screen until the service is back.
+
 ### Widget
 Connections, published accounts and failures.
 

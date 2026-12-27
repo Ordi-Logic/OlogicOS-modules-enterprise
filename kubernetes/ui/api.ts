@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { TFunction } from 'i18next';
-import { apiFetch, ApiError, useModuleEvents, type InstanceStatus } from '@ologicos/sdk';
+import { apiFetch, ApiError, useModuleEvents, type InstanceStatus, useLiveData } from '@ologicos/sdk';
 
 export const MODULE = 'kubernetes';
 export const base = (id: string) => `/api/modules/${MODULE}/instances/${id}`;
@@ -40,20 +40,10 @@ export function useSnapshot(instanceId: string) {
   return { snapshot, readOnly, error, refresh, status: (snapshot?.status ?? 'unknown') as InstanceStatus };
 }
 
-/** Lecture d'une route d'instance, rechargée à intervalle fixe ; une réponse d'une ancienne sélection est ignorée. */
+/** GET d'une route du module, rechargé toutes les `everyMs` tant que la fenêtre est visible (0 = une fois). */
 export function useLoad<T>(url: string, everyMs = 0) {
-  const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const cur = useRef(url);
-  const load = useCallback(async () => {
-    try { const r = await apiFetch<T>(url); if (cur.current === url) { setData(r); setError(null); } } catch (e) { if (cur.current === url) setError(errCode(e)); }
-  }, [url]);
-  useEffect(() => {
-    cur.current = url; setData(null); setError(null); void load();
-    const timer = everyMs ? setInterval(() => { if (!document.hidden) void load(); }, everyMs) : undefined;
-    return () => { cur.current = ''; clearInterval(timer); };
-  }, [url, load, everyMs]);
-  return { data, error, reload: load };
+  const { data, error, reload, updatedAt, stale } = useLiveData<T>((signal) => apiFetch<T>(url, { signal }), { key: url, everyMs });
+  return { data: data ?? null, error: error ? errCode(error) : null, reload, updatedAt, stale };
 }
 
 export const runAction = <T = Record<string, unknown>>(instanceId: string, action: string, body: Record<string, unknown>) => apiFetch<T>(`${base(instanceId)}/actions/${action}`, { method: 'POST', json: body });

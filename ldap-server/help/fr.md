@@ -18,6 +18,8 @@ Un mot de passe d'application ne demande pas de second facteur. Un compte désac
 ### État, Comptes publiés, Authentifications
 Ports à l'écoute, comptes et groupes visibles, journal des connexions avec la raison des refus. Cinq échecs verrouillent temporairement le compte pour l'adresse concernée.
 
+Le badge « Données datant de … » indique que l'actualisation de l'onglet État échoue : les dernières données reçues restent affichées jusqu'au retour du service.
+
 ### Widget
 Connexions, comptes publiés et échecs.
 

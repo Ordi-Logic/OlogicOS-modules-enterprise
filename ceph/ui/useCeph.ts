@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { apiFetch, ApiError, useModuleEvents, type InstanceStatus } from '@ologicos/sdk';
+import { apiFetch, ApiError, useModuleEvents, type InstanceStatus, useAction as useSdkAction } from '@ologicos/sdk';
 
 export const MODULE = 'ceph';
 export const base = (id: string) => `/api/modules/${MODULE}/instances/${id}`;
@@ -62,14 +62,10 @@ export function useResource<T = Record<string, unknown>>(instanceId: string, res
 
 /** Exécute une mutation ; expose l'état occupé et le code d'erreur (jamais de message brut). */
 export function useAction(instanceId: string, onDone?: () => void) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { run: exec, busy, error } = useSdkAction();
   const run = useCallback(async (action: string, body: Record<string, unknown>) => {
-    setBusy(true); setError(null);
-    try { await apiFetch(`${base(instanceId)}/actions/${action}`, { method: 'POST', json: body }); onDone?.(); }
-    catch (e) { setError(e instanceof ApiError ? e.message : 'error'); }
-    finally { setBusy(false); }
-  }, [instanceId, onDone]);
+    await exec(async () => { await apiFetch(`${base(instanceId)}/actions/${action}`, { method: 'POST', json: body }); onDone?.(); }, { success: true });
+  }, [exec, instanceId, onDone]);
   return { run, busy, error };
 }
 
