@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { apiFetch, Button, InstancePicker, StatusDot, useAuthRole, useInstances, useOpenInstanceCreator } from '@ologicos/sdk';
+import { apiFetch, Button, InstancePicker, StatusDot, useAuthRole, useInstances, useOpenInstanceCreator, StaleBadge } from '@ologicos/sdk';
 import { base, errCode, usePolled, type AuthLog, type ClientSettings, type Entries, type ServerStatus } from './api';
 
 type Tab = 'status' | 'entries' | 'client' | 'log';
@@ -17,15 +17,15 @@ function Status({ id }: { id: string }) {
   const { t } = useTranslation('mod:ldap-server');
   const canAct = useAuthRole(['admin', 'operator']);
   const isAdmin = useAuthRole(['admin']);
-  const { data: st, error, reload } = usePolled<ServerStatus>(`${base}/instances/${id}/status`, 8_000);
+  const { data: st, error, reload, updatedAt, stale } = usePolled<ServerStatus>(`${base}/instances/${id}/status`, 8_000);
   const [msg, setMsg] = useState<string | null>(null);
   const post = async (action: string) => { setMsg(null); try { await apiFetch(`${base}/instances/${id}/${action}`, { method: 'POST', json: {} }); await reload(); } catch (e) { setMsg(errCode(e)); } };
-  if (error) return <Fail code={error} />;
+  if (error && !st) return <Fail code={error} />;
   if (!st) return <p className="p-3 text-sm text-hud-muted">…</p>;
   const port = (n: number | null, on: boolean) => (n ? <span className={on ? 'text-hud-ok' : 'text-hud-danger'}>{n} · {on ? t('status.listening') : t('status.closed')}</span> : <span className="text-hud-muted">{t('status.off')}</span>);
   return (
     <div className="flex flex-col gap-3 p-3" data-testid="ldap-status">
-      <div className="flex items-center gap-3"><StatusDot status={st.state} />{st.issues.length > 0 && <span className="text-sm text-hud-warn">{st.issues.map((i) => t(`errors.${i}`, { defaultValue: i })).join(' · ')}</span>}</div>
+      <div className="flex items-center gap-3"><StatusDot status={st.state} /><StaleBadge stale={stale} updatedAt={updatedAt} />{st.issues.length > 0 && <span className="text-sm text-hud-warn">{st.issues.map((i) => t(`errors.${i}`, { defaultValue: i })).join(' · ')}</span>}</div>
       <dl>
         <Row k={t('status.ldap')}>{port(st.port, st.listening.ldap)}</Row>
         <Row k={t('status.ldaps')}>{port(st.ldapsPort, st.listening.ldaps)}</Row>
