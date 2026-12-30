@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { apiFetch, Button, useAuthRole } from '@ologicos/sdk';
 import { base, errCode, errText, MODULE, type Ref } from '../api';
+import RepoManifest, { type RepoLink } from './RepoManifest';
 
 const YamlEditor = lazy(() => import('./YamlEditor'));
 const MASK = '********';
@@ -16,6 +17,7 @@ export default function YamlPane({ instanceId, target, namespace, canWrite, onAp
   const [text, setText] = useState('');
   const [reveal, setReveal] = useState(false);
   const [n, setN] = useState(0);
+  const [link, setLink] = useState<RepoLink | null>(null);
   const [force, setForce] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,9 +37,9 @@ export default function YamlPane({ instanceId, target, namespace, canWrite, onAp
   const run = async (kind: 'preview' | 'apply') => {
     setBusy(true); setError(null);
     try {
-      const r = await apiFetch<Result>(`${base(instanceId)}/yaml/${kind}`, { method: 'POST', json: { manifest: text, force, ...(target ? { mode: 'replace', target: { ...target, namespace: target.namespace ?? null } } : { namespace }) } });
+      const r = await apiFetch<Result>(`${base(instanceId)}/yaml/${kind}`, { method: 'POST', json: { manifest: text, force, ...(target ? { mode: 'replace', target: { ...target, namespace: target.namespace ?? null } } : { namespace, ...(link ? { repository: { source: link.source, repo: link.repo, ref: link.ref, path: link.path } } : {}) }) } });
       setResult({ kind, text, r });
-      if (kind === 'apply' && (r.ok || r.applied)) { onApplied?.(); if (r.ok && target) setN((x) => x + 1); }
+      if (kind === 'apply' && (r.ok || r.applied)) { onApplied?.(); setN((x) => (link && !target ? x + 1 : x)); if (r.ok && target) setN((x) => x + 1); }
     } catch (e) { setError(errCode(e)); } finally { setBusy(false); }
   };
   const previewed = result?.kind === 'preview' && result.r.ok && result.text === text;
@@ -45,6 +47,9 @@ export default function YamlPane({ instanceId, target, namespace, canWrite, onAp
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
       {!target && <p className="text-sm text-hud-muted">{t('yaml.hint')}</p>}
+      {!target && admin && canWrite && (
+        <RepoManifest instanceId={instanceId} version={n} link={link} onUnlink={() => setLink(null)}
+          onLoad={(yaml, repository) => { setLink(repository); setText(yaml); setLoaded({ text: yaml, n: Date.now() }); setResult(null); }} />)}
       <div className="min-h-[14rem] flex-1 overflow-hidden rounded border border-hud-border bg-hud-bg">
         {loaded ? <Suspense fallback={<p className="p-2 text-sm text-hud-muted">{t('loading')}</p>}><YamlEditor key={loaded.n} value={loaded.text} readOnly={!editable} label={t('yaml.editor')} onChange={setText} /></Suspense>
           : !error && <p className="p-2 text-sm text-hud-muted">{t('yaml.loading')}</p>}

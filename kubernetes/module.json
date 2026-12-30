@@ -1,7 +1,7 @@
 {
   "id": "kubernetes",
-  "version": "1.0.1",
-  "minCoreVersion": "0.36.0",
+  "version": "1.1.0",
+  "minCoreVersion": "0.51.0",
   "apiVersion": 1,
   "name": "module.name",
   "description": "module.description",
@@ -13,7 +13,8 @@
   ],
   "permissions": [
     "realtime:user",
-    "realtime:session"
+    "realtime:session",
+    "git:consume"
   ],
   "satellite": {
     "realtime": {
@@ -156,6 +157,28 @@
           "Check with `kubernetes_list_workloads` or `kubernetes_list_helm_releases` whether it already exists.",
           "For a manifest: `kubernetes_diff_manifest`, show what would be created or changed, then `kubernetes_apply_manifest` after approval.",
           "For a chart: propose `kubernetes_helm_install` with an explicit version; never put passwords in the values.",
+          "Follow the result with `kubernetes_list_pods` and report failures."
+        ]
+      },
+      {
+        "id": "kubernetes-repository",
+        "description": "Apply or update a manifest stored in a GitHub or Gitea repository",
+        "triggers": [
+          "déployer un manifeste depuis un dépôt",
+          "appliquer le yaml depuis gitea",
+          "apply a manifest from a repository",
+          "redeploy the manifest from git"
+        ],
+        "tools": [
+          "kubernetes_list_repositories",
+          "kubernetes_list_repository_links",
+          "kubernetes_deploy_repository",
+          "kubernetes_redeploy_repository",
+          "kubernetes_list_pods"
+        ],
+        "steps": [
+          "Pick the cluster (`ologicos_list_instances`, ask if several) and call `kubernetes_list_repository_links`: a linked manifest is updated with `kubernetes_redeploy_repository`.",
+          "Otherwise `kubernetes_list_repositories`, ask for the manifest path, then `kubernetes_deploy_repository` after approval.",
           "Follow the result with `kubernetes_list_pods` and report failures."
         ]
       }
@@ -889,6 +912,96 @@
         },
         "destructive": true,
         "adminOnly": true
+      },
+      {
+        "name": "kubernetes_list_repositories",
+        "description": "Dépôts déployables : sans argument, les instances des modules GitHub / Gitea ; avec source, leurs dépôts ; avec source et repo, les branches.",
+        "handler": "listRepositories",
+        "readOnly": true,
+        "noInstance": true,
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "repo": {
+              "type": "string",
+              "maxLength": 141
+            }
+          }
+        }
+      },
+      {
+        "name": "kubernetes_list_repository_links",
+        "description": "Manifestes liés à un dépôt sur ce cluster (identifiant, dépôt, fichier, commit appliqué).",
+        "handler": "listRepositoryLinks",
+        "readOnly": true,
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      },
+      {
+        "name": "kubernetes_deploy_repository",
+        "description": "Applique un manifeste YAML lu dans un dépôt GitHub / Gitea (Server-Side Apply après simulation) et mémorise la liaison. Admin.",
+        "handler": "deployRepository",
+        "destructive": true,
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "repo": {
+              "type": "string",
+              "maxLength": 141
+            },
+            "ref": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "path": {
+              "type": "string",
+              "maxLength": 300,
+              "description": "Manifest file in the repository"
+            },
+            "namespace": {
+              "type": "string",
+              "maxLength": 63
+            }
+          },
+          "required": [
+            "source",
+            "repo",
+            "path"
+          ]
+        }
+      },
+      {
+        "name": "kubernetes_redeploy_repository",
+        "description": "Réapplique la dernière version d'un manifeste lié à un dépôt. Admin.",
+        "handler": "redeployRepository",
+        "destructive": true,
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "maxLength": 24,
+              "description": "From kubernetes_list_repository_links"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        }
       }
     ]
   },

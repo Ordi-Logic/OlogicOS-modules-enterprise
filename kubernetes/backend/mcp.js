@@ -10,6 +10,7 @@ import { stateOf } from './state.js';
 import { KubeError, clampInt, enumOf } from './validate.js';
 import { preview, present, readObject } from './yaml.js';
 import { applyAudited } from './routes.js';
+import { loadManifest, saveBinding, listBindings, redeployInput } from './repository.js';
 
 const guard = async (fn) => { try { return await fn(); } catch (e) { throw new Error(e.code ?? 'error'); } };
 const user = (ctx) => ({ id: ctx.principal?.userId ? String(ctx.principal.userId) : 'mcp', role: ctx.principal?.role ?? null });
@@ -67,4 +68,29 @@ export const helmUninstall = action('helm_uninstall');
 export const applyManifest = (args, ctx) => guard(async () => {
   if (ctx.principal?.role !== 'admin') throw new KubeError('FORBIDDEN');
   return { instanceId: ctx.instance.id, ...(await applyAudited(ctx.instance, ctx, { manifest: args.manifest, namespace: args.namespace, force: args.force }, user(ctx).id)) };
+});
+
+const adminOnly = (ctx) => { if (ctx.principal?.role !== 'admin') throw new KubeError('FORBIDDEN'); };
+/** Sans argument : instances de dépôts ; avec `source` : ses dépôts ; avec `repo` en plus : ses branches. */
+export const listRepositories = (args, ctx) => guard(async () => {
+  if (!ctx.repositories) throw new KubeError('no_repository_link');
+  if (!args.source) return { sources: await ctx.repositories.sources(ctx.principal) };
+  const r = args.repo ? await ctx.repositories.branches(args.source, args.repo, ctx.principal) : await ctx.repositories.repos(args.source, ctx.principal);
+  return { source: args.source, untrusted: true, ...r };
+});
+export const listRepositoryLinks = (_a, ctx) => guard(async () => ({ instanceId: ctx.instance.id, bindings: await listBindings(ctx, ctx.instance) }));
+const applyLinked = async (ctx, input, repository) => {
+  const result = await applyAudited(ctx.instance, ctx, input, user(ctx).id);
+  if (result.ok) await saveBinding(ctx, ctx.instance, repository, input.namespace);
+  return { instanceId: ctx.instance.id, commit: repository.sha, ...result };
+};
+export const deployRepository = (args, ctx) => guard(async () => {
+  adminOnly(ctx);
+  const { yaml, repository } = await loadManifest(ctx, args, ctx.principal);
+  return applyLinked(ctx, { manifest: yaml, namespace: args.namespace }, repository);
+});
+export const redeployRepository = (args, ctx) => guard(async () => {
+  adminOnly(ctx);
+  const { repository, ...input } = await redeployInput(ctx, ctx.instance, args.id);
+  return applyLinked(ctx, input, repository);
 });

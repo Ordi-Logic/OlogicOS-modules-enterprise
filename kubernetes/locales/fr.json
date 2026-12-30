@@ -300,6 +300,25 @@
     "helm_release_unreadable": "Release Helm illisible.",
     "too_many_streams": "Trop de flux ouverts.",
     "too_many_sessions": "Trop de consoles ouvertes.",
-    "session_not_found": "Session introuvable."
+    "session_not_found": "Session introuvable.",
+    "no_repository_link": "Aucun dépôt lié, ou sources indisponibles",
+    "manifest_too_big": "Manifeste trop volumineux",
+    "repo_source_not_found": "Instance de dépôts introuvable ou non autorisée",
+    "repo_not_found": "Dépôt ou fichier introuvable",
+    "repo_auth": "Jeton de dépôt refusé ou droits insuffisants",
+    "repo_invalid_ref": "Branche, tag ou commit invalide",
+    "repo_invalid_path": "Chemin de fichier invalide",
+    "repo_rate_limit": "Limite de requêtes atteinte",
+    "repo_too_large": "Fichier trop volumineux",
+    "repo_unreachable": "Serveur de dépôts injoignable",
+    "repo_unavailable_on_satellite": "Sources de dépôts indisponibles sur satellite"
+  },
+  "repository": {
+    "title": "Depuis un dépôt GitHub / Gitea",
+    "path": "Chemin du manifeste",
+    "load": "Charger",
+    "linked": "Liaison enregistrée à l’application :",
+    "unlink": "Détacher",
+    "redeploy": "Redéployer"
   }
 }

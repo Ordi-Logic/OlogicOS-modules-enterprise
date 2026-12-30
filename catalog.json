@@ -28,9 +28,9 @@
         "fr": "Supervision et administration d'un cluster Kubernetes (k3s, RKE2) : nœuds, charges, pods, réseau, stockage, logs, console, YAML et Helm.",
         "en": "Monitor and manage a Kubernetes cluster (k3s, RKE2): nodes, workloads, pods, networking, storage, logs, console, YAML and Helm."
       },
-      "version": "1.0.1",
+      "version": "1.1.0",
       "category": "virtualization",
-      "minCoreVersion": "0.36.0",
+      "minCoreVersion": "0.51.0",
       "singleton": false,
       "interactions": [],
       "dependencies": [
