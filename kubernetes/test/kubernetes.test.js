@@ -392,3 +392,35 @@ test('routes : schémas valides, rôles, kubeconfig enregistré jamais envoyé v
   assert.equal(calls.length, 0);
   await app.close();
 });
+
+test('dépôt : liaison après application réussie, redéploiement en usage système, administrateur seul', async () => {
+  const P = 'api/v1/namespaces/web/configmaps/c';
+  routes[`GET ${P}`] = { apiVersion: 'v1', kind: 'ConfigMap', ...meta('c'), data: { a: '1' } };
+  routes[`PATCH ${P}`] = (c) => c.body;
+  const rows = [];
+  const col = { find: () => ({ toArray: async () => rows }), findOne: async (f) => rows.find((r) => r.key === f.key) ?? null,
+    updateOne: async (f, u) => { const r = rows.find((x) => x.key === f.key); if (r) Object.assign(r, u.$set); else rows.push({ ...u.$set }); } };
+  const actors = []; let sha = 'a'.repeat(40);
+  const repositories = {
+    resolve: async (_s, _r, ref, principal) => { actors.push(principal); return { ref: ref ?? 'main', sha }; },
+    readFile: async () => CM,
+  };
+  const withRepo = (principal) => { const c = mctx(principal); return Object.assign(c, { repositories, db: { forInstance: () => ({ collection: () => col }) }, events: ctx.events }); };
+  const args = { source: 'gitea:g1', repo: 'o/r', path: 'k8s/app.yaml' };
+
+  assert.equal(await code(mcp.deployRepository(args, withRepo(OP))), 'FORBIDDEN');
+  assert.equal(rows.length, 0);
+  assert.equal((await mcp.deployRepository(args, withRepo(ADMIN))).ok, true);
+  assert.equal(rows[0].sha, sha);
+  sha = 'b'.repeat(40); actors.length = 0;
+  const { bindings } = await mcp.listRepositoryLinks({}, withRepo(ADMIN));
+  assert.equal((await mcp.redeployRepository({ id: bindings[0].id }, withRepo(ADMIN))).commit, sha);
+  assert.deepEqual(actors, [null]);
+  assert.equal(rows[0].sha, sha);
+  assert.equal(await code(mcp.redeployRepository({ id: 'absent' }, withRepo(ADMIN))), 'no_repository_link');
+
+  routes['PATCH api/v1/namespaces/web/configmaps/c'] = [422, { message: 'refusé' }];
+  sha = 'e'.repeat(40);
+  assert.equal((await mcp.redeployRepository({ id: bindings[0].id }, withRepo(ADMIN))).ok, false);
+  assert.equal(rows[0].sha, 'b'.repeat(40), 'un échec ne change pas la liaison');
+});

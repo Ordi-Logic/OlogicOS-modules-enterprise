@@ -24,6 +24,8 @@ Services, Ingresses, ConfigMaps, Secrets, volumes. Secret values are masked; an 
 ### YAML
 Open an object to edit it, or use **Apply YAML** to create some. **Preview** shows what would change and is required before **Apply**. If a single document is rejected, nothing is written.
 
+**From a repository** (deploy tab, administrator): when the GitHub or Gitea module has an instance, pick the instance, repository, branch and manifest path, then **Load**, **Preview**, **Apply**. After a successful apply the link is kept: **Redeploy** applies the latest version of the file with no further confirmation (edits made in the editor are not reused). Do not commit plaintext secrets.
+
 ### Helm
 All releases are listed. OlogicOS installs, upgrades and uninstalls through the Helm controller of k3s and RKE2. Releases created with the `helm` command and cluster addons stay read only.
 

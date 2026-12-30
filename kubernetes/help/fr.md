@@ -24,6 +24,8 @@ Services, Ingress, ConfigMaps, Secrets, volumes. Les valeurs des Secrets sont ma
 ### YAML
 Ouvrez un objet pour le modifier, ou utilisez **Appliquer du YAML** pour en créer. **Simuler** montre ce qui changerait et est obligatoire avant **Appliquer**. Si un seul document est refusé, rien n'est écrit.
 
+**Depuis un dépôt** (onglet de déploiement, administrateur) : si le module GitHub ou Gitea a une instance, choisissez instance, dépôt, branche et chemin du manifeste, puis **Charger**, **Simuler**, **Appliquer**. Après une application réussie la liaison est conservée : **Redéployer** réapplique sans autre confirmation la dernière version du fichier (les retouches faites dans l'éditeur ne sont pas reprises). Ne placez pas de secret en clair dans le dépôt.
+
 ### Helm
 Toutes les releases sont listées. OlogicOS installe, met à jour et désinstalle par le contrôleur Helm de k3s et RKE2. Les releases créées avec la commande `helm` et les addons du cluster restent en lecture seule.
 

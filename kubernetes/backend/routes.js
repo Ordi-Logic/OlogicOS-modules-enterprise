@@ -1,4 +1,5 @@
 import { act } from './actions.js';
+import { loadManifest, saveBinding, listBindings, redeployInput } from './repository.js';
 import { createClient } from './client.js';
 import { collect } from './collect.js';
 import * as H from './helm.js';
@@ -8,7 +9,7 @@ import { audited, stateOf } from './state.js';
 import { KubeError, MASK, apiUrlOf, assertVisible, assertWritable } from './validate.js';
 import { MAX_MANIFEST, apply, preview, readYaml, targetsOf } from './yaml.js';
 
-const STATUS = { FORBIDDEN: 403, read_only: 403, NOT_FOUND: 404, conflict: 409, too_many_requests: 429 };
+const STATUS = { no_repository_link: 409, FORBIDDEN: 403, read_only: 403, NOT_FOUND: 404, conflict: 409, too_many_requests: 429 };
 const UPSTREAM = /^(AUTH|CONNECT|TIMEOUT|TLS|PROTOCOL|TOO_LARGE|CLOSED|error|http_\d+)$/; // panne du cluster ; AUTH surtout pas en 401 (session OlogicOS)
 export const toHttp = (e) => Object.assign(new Error(e.code ?? 'error'), { statusCode: STATUS[e.code] ?? (UPSTREAM.test(e.code) ? 502 : 400) });
 
@@ -16,7 +17,8 @@ const str = (maxLength) => ({ type: 'string', maxLength });
 const params = { type: 'object', required: ['id'], properties: { id: str(64), resource: str(32), action: str(40), ns: str(63), name: str(253) } };
 const obj = (properties, required = []) => ({ type: 'object', additionalProperties: false, required, properties });
 const refProps = { apiVersion: str(253), kind: str(63), namespace: str(63), name: str(253) };
-const manifestBody = obj({ manifest: str(MAX_MANIFEST), namespace: str(63), mode: { enum: ['apply', 'replace'] }, force: { type: 'boolean' }, target: { ...obj({ ...refProps, namespace: { type: ['string', 'null'], maxLength: 63 } }), nullable: true } }, ['manifest']);
+const repoRef = { source: str(100), repo: str(141), ref: str(200), path: str(300) };
+const manifestBody = obj({ repository: obj(repoRef, ['source', 'repo', 'path']), manifest: str(MAX_MANIFEST), namespace: str(63), mode: { enum: ['apply', 'replace'] }, force: { type: 'boolean' }, target: { ...obj({ ...refProps, namespace: { type: ['string', 'null'], maxLength: 63 } }), nullable: true } }, ['manifest']);
 
 export async function createRoutes(ctx) {
   const { router, getInstance } = ctx;
@@ -77,7 +79,21 @@ export async function createRoutes(ctx) {
   });
   const yamlOpts = { ...admin, bodyLimit: MAX_MANIFEST * 2, schema: { params, body: manifestBody } };
   router.post('/instances/:id/yaml/preview', yamlOpts, manifest((inst, req) => preview(createClient(inst, ctx), req.body)));
-  router.post('/instances/:id/yaml/apply', yamlOpts, manifest((inst, req) => applyAudited(inst, ctx, req.body, userOf(req).id)));
+  router.post('/instances/:id/yaml/apply', yamlOpts, manifest(async (inst, req) => {
+    // La liaison enregistrée est celle que le cœur autorise à cet appelant, vérifiée avant toute écriture.
+    const linked = req.body.repository ? (await loadManifest(ctx, req.body.repository, req.currentUser)).repository : null;
+    const result = await applyAudited(inst, ctx, req.body, userOf(req).id);
+    if (result.ok && linked) await saveBinding(ctx, inst, linked, req.body.namespace);
+    return result;
+  }));
+  router.get('/instances/:id/repository', { ...admin, schema: { params } }, guard(async (inst) => ({ bindings: await listBindings(ctx, inst) })));
+  router.post('/instances/:id/repository/load', { ...admin, schema: { params, body: obj(repoRef, ['source', 'repo', 'path']) } }, guard((_inst, req) => loadManifest(ctx, req.body, req.currentUser)));
+  router.post('/instances/:id/repository/redeploy', { ...admin, schema: { params, body: obj({ id: str(24) }, ['id']) } }, manifest(async (inst, req) => {
+    const { repository, ...input } = await redeployInput(ctx, inst, req.body.id);
+    const result = await applyAudited(inst, ctx, input, userOf(req).id);
+    if (result.ok) await saveBinding(ctx, inst, repository, input.namespace);
+    return result;
+  }));
 
   router.get('/instances/:id/helm', { schema: { params } }, guard((inst) => H.list(createClient(inst, ctx))));
   router.get('/instances/:id/helm/:ns/:name', { ...operator, schema: { params, querystring: obj({ revision: { type: 'integer', minimum: 1 } }) } },

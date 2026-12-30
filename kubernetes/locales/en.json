@@ -300,6 +300,25 @@
     "helm_release_unreadable": "Unreadable Helm release.",
     "too_many_streams": "Too many open streams.",
     "too_many_sessions": "Too many open consoles.",
-    "session_not_found": "Session not found."
+    "session_not_found": "Session not found.",
+    "no_repository_link": "No linked repository, or sources unavailable",
+    "manifest_too_big": "Manifest too large",
+    "repo_source_not_found": "Repository instance not found or not allowed",
+    "repo_not_found": "Repository or file not found",
+    "repo_auth": "Repository token rejected or insufficient rights",
+    "repo_invalid_ref": "Invalid branch, tag or commit",
+    "repo_invalid_path": "Invalid file path",
+    "repo_rate_limit": "Request limit reached",
+    "repo_too_large": "File too large",
+    "repo_unreachable": "Repository server unreachable",
+    "repo_unavailable_on_satellite": "Repository sources not available on a satellite"
+  },
+  "repository": {
+    "title": "From a GitHub / Gitea repository",
+    "path": "Manifest path",
+    "load": "Load",
+    "linked": "Link saved on apply:",
+    "unlink": "Unlink",
+    "redeploy": "Redeploy"
   }
 }
